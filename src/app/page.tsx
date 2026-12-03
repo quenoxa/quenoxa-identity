@@ -41,15 +41,7 @@ export default function HomePage() {
       <ColdEmailCrowdHero
         brand="QuenoXa Identity"
         kicker="QuenoXa Global Technologies"
-        navContent={
-          <>
-            <BrandMark />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cfe4d8] bg-white/80 px-3 py-1 text-xs font-medium text-[#37352f] backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-[#2e7d5b]" />
-              Corporate Portal
-            </span>
-          </>
-        }
+        navContent={<BrandMark />}
         headline={
           <>
             <span className="ph p1">

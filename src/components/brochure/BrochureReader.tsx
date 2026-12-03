@@ -36,7 +36,6 @@ function padPage(n: number): string {
 
 export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   const [stage, setStage] = useState<"intro" | "reader">("intro");
-  const [openingFlip, setOpeningFlip] = useState(false);
 
   const [numPages, setNumPages] = useState<number>(12);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -56,12 +55,15 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const bookElRef = useRef<HTMLDivElement>(null);
+  const bookHostRef = useRef<HTMLDivElement>(null);
   const pageFlipRef = useRef<import("page-flip").PageFlip | null>(null);
+  const pageNodesRef = useRef<Record<number, HTMLDivElement>>({});
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
   const renderedSetRef = useRef<Set<number>>(new Set());
   const renderingSetRef = useRef<Set<number>>(new Set());
   const currentPageRef = useRef<number>(1);
+  const openingFlipRef = useRef<boolean>(false);
+  const pageImagesRef = useRef<Record<number, string>>({});
 
   const zoom = ZOOM_STEPS[zoomIndex];
 
@@ -69,10 +71,17 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     currentPageRef.current = currentPage;
   }, [currentPage]);
 
+  useEffect(() => {
+    pageImagesRef.current = pageImages;
+  }, [pageImages]);
+
   // 1. Load PDF document and compute exact aspect ratio
   useEffect(() => {
     let cancelled = false;
-    let loadingTask: { destroy: () => Promise<void>; promise: Promise<PDFDocumentProxy> } | null = null;
+    let loadingTask: {
+      destroy: () => Promise<void>;
+      promise: Promise<PDFDocumentProxy>;
+    } | null = null;
 
     async function initPdf() {
       try {
@@ -82,9 +91,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
         loadingTask = pdfjs.getDocument({ url: pdfUrl });
         const doc = await loadingTask.promise;
-        if (cancelled) {
-          return;
-        }
+        if (cancelled) return;
 
         pdfDocRef.current = doc;
         setNumPages(doc.numPages);
@@ -178,7 +185,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         if (cancelled) break;
         if (!renderedSetRef.current.has(p)) {
           await renderPage(p);
-          await new Promise((r) => setTimeout(r, 30));
+          await new Promise((r) => setTimeout(r, 25));
         }
       }
     }
@@ -189,7 +196,25 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     };
   }, [currentPage, numPages, loadingDoc, fallbackMode, renderPage]);
 
-  // 4. Compute responsive flipbook dimensions preserving exact PDF aspect ratio
+  // 4. Sync newly rendered PDF page images into PageFlip DOM nodes
+  useEffect(() => {
+    for (const [key, src] of Object.entries(pageImages)) {
+      const pageNum = Number(key);
+      const node = pageNodesRef.current[pageNum];
+      if (!node) continue;
+      const img = node.querySelector<HTMLImageElement>("img[data-page-img]");
+      const placeholder = node.querySelector<HTMLElement>("[data-page-placeholder]");
+      if (img && img.src !== src) {
+        img.src = src;
+        img.style.opacity = "1";
+      }
+      if (placeholder) {
+        placeholder.style.display = "none";
+      }
+    }
+  }, [pageImages]);
+
+  // 5. Compute responsive flipbook dimensions preserving exact PDF aspect ratio
   useEffect(() => {
     if (stage !== "reader") return;
 
@@ -230,28 +255,75 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     };
   }, [stage, pageRatio]);
 
-  // 5. Initialize PageFlip instance when reader is active and sized
+  // 6. Mount PageFlip imperatively inside bookHostRef (never fights React reconciliation)
   useEffect(() => {
-    if (stage !== "reader" || fallbackMode || !bookElRef.current) return;
+    if (stage !== "reader" || fallbackMode || loadingDoc || !bookHostRef.current) {
+      return;
+    }
 
     let destroyed = false;
     let instance: import("page-flip").PageFlip | null = null;
+    const host = bookHostRef.current;
 
     async function mountFlip() {
       try {
         const { PageFlip } = await import("page-flip");
-        if (destroyed || !bookElRef.current) return;
+        if (destroyed || !host) return;
 
-        const container = bookElRef.current;
-        const pageEls = container.querySelectorAll<HTMLElement>("[data-brochure-page]");
-        if (pageEls.length === 0) return;
+        host.innerHTML = "";
+        const bookRoot = document.createElement("div");
+        host.appendChild(bookRoot);
 
-        if (pageFlipRef.current) {
-          pageFlipRef.current.destroy();
-          pageFlipRef.current = null;
+        const nodes: HTMLDivElement[] = [];
+        const newMap: Record<number, HTMLDivElement> = {};
+
+        for (let i = 1; i <= numPages; i++) {
+          const pageDiv = document.createElement("div");
+          pageDiv.style.width = `${bookSize.width}px`;
+          pageDiv.style.height = `${bookSize.height}px`;
+          pageDiv.style.position = "relative";
+          pageDiv.style.overflow = "hidden";
+          pageDiv.style.backgroundColor = "#111315";
+
+          const existingSrc = pageImagesRef.current[i];
+
+          const placeholder = document.createElement("div");
+          placeholder.setAttribute("data-page-placeholder", "true");
+          placeholder.style.cssText =
+            "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#6B7280;font-family:monospace;font-size:12px;letter-spacing:0.1em;";
+          placeholder.textContent = `${padPage(i)} / ${padPage(numPages)}`;
+          if (existingSrc) placeholder.style.display = "none";
+
+          const img = document.createElement("img");
+          img.setAttribute("data-page-img", String(i));
+          img.alt = `QuenoXa Company Profile — Page ${i}`;
+          img.draggable = false;
+          img.style.cssText =
+            "width:100%;height:100%;object-fit:contain;display:block;user-select:none;transition:opacity 0.2s ease;";
+          if (existingSrc) {
+            img.src = existingSrc;
+            img.style.opacity = "1";
+          } else {
+            img.style.opacity = "0";
+          }
+
+          const spine = document.createElement("div");
+          spine.setAttribute("aria-hidden", "true");
+          spine.style.cssText =
+            "position:absolute;inset-block:0;left:0;width:16px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,0.28),transparent);";
+
+          pageDiv.appendChild(placeholder);
+          pageDiv.appendChild(img);
+          pageDiv.appendChild(spine);
+          bookRoot.appendChild(pageDiv);
+
+          nodes.push(pageDiv);
+          newMap[i] = pageDiv;
         }
 
-        instance = new PageFlip(container, {
+        pageNodesRef.current = newMap;
+
+        instance = new PageFlip(bookRoot, {
           width: bookSize.width,
           height: bookSize.height,
           size: "fixed",
@@ -265,21 +337,21 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           mobileScrollSupport: false,
           usePortrait: bookSize.isMobile,
           flippingTime: 700,
-          useMouseEvents: zoom === 1,
+          useMouseEvents: true,
           swipeDistance: 30,
           showPageCorners: true,
           startPage: Math.max(0, currentPageRef.current - 1),
         });
 
-        instance.loadFromHTML(pageEls);
+        instance.loadFromHTML(nodes);
         instance.on("flip", (e: { data: number }) => {
           setCurrentPage(e.data + 1);
         });
 
         pageFlipRef.current = instance;
 
-        if (openingFlip) {
-          setOpeningFlip(false);
+        if (openingFlipRef.current) {
+          openingFlipRef.current = false;
           window.setTimeout(() => {
             if (!destroyed && instance && numPages > 1) {
               instance.flipNext("bottom");
@@ -301,8 +373,12 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         instance.destroy();
       }
       pageFlipRef.current = null;
+      pageNodesRef.current = {};
+      if (host) {
+        host.innerHTML = "";
+      }
     };
-  }, [stage, bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, numPages, zoom, openingFlip]);
+  }, [stage, bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, loadingDoc, numPages]);
 
   // Navigation helpers
   const goPrev = useCallback(() => {
@@ -370,7 +446,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   };
 
   const handleOpenBrochure = () => {
-    setOpeningFlip(true);
+    openingFlipRef.current = true;
     setStage("reader");
   };
 
@@ -381,7 +457,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         ref={rootRef}
         className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090A0B] px-6 text-white select-none"
       >
-        {/* Subtle neon-lime ambient glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -392,7 +467,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         />
 
         <div className="relative z-10 flex max-w-xl flex-col items-center text-center">
-          {/* QUENOXA Logo */}
           <div className="mb-8 inline-flex items-center justify-center rounded-2xl border border-white/10 bg-white px-5 py-3 shadow-2xl shadow-black/60">
             <img
               src="/images/quenoxa-brand-logo.png"
@@ -502,7 +576,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       ref={rootRef}
       className="relative flex h-screen w-full flex-col overflow-hidden bg-[#090A0B] text-white select-none"
     >
-      {/* Subtle ambient background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -564,7 +637,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           </button>
         )}
 
-        {/* Book Container */}
+        {/* Imperatively managed Book Container */}
         <div
           className="relative flex items-center justify-center transition-transform duration-200 ease-out"
           style={{
@@ -574,47 +647,13 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           }}
         >
           <div
-            ref={bookElRef}
+            ref={bookHostRef}
             className="shadow-[0_28px_70px_rgba(0,0,0,0.85)]"
-          >
-            {Array.from({ length: numPages }, (_, idx) => {
-              const pageNum = idx + 1;
-              const imgSrc = pageImages[pageNum];
-              return (
-                <div
-                  key={pageNum}
-                  data-brochure-page={pageNum}
-                  className="relative overflow-hidden bg-[#111315]"
-                  style={{
-                    width: bookSize.width,
-                    height: bookSize.height,
-                  }}
-                >
-                  {imgSrc ? (
-                    <img
-                      src={imgSrc}
-                      alt={`QuenoXa Company Profile — Page ${pageNum}`}
-                      className="h-full w-full object-contain select-none"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 border border-white/5 bg-[#121417] text-[#6B7280]">
-                      <Loader2 className="h-5 w-5 animate-spin text-[#6DFF33]" />
-                      <span className="font-mono text-[11px] tracking-widest">
-                        {padPage(pageNum)} / {padPage(numPages)}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Subtle spine shadow overlay */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/25 to-transparent"
-                  />
-                </div>
-              );
-            })}
-          </div>
+            style={{
+              width: bookSize.isMobile ? bookSize.width : bookSize.width * 2,
+              height: bookSize.height,
+            }}
+          />
         </div>
 
         {/* Clickable Right Edge Arrow (desktop) */}

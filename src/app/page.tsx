@@ -66,6 +66,7 @@ export default function HomePage() {
         }
         lead="QUENOXA IDENTITY provides direct, QR-verified digital credentials for QuenoXa Global Technologies leadership. Executive portfolios are accessible exclusively via official corporate ID card QR codes or direct invitation links."
         ctaContent={null}
+        showBeacon={false}
         data={IDENTITY_SIGNALS}
       />
     </div>

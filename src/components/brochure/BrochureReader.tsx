@@ -6,15 +6,9 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   Download,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
+import { Component as BrochureLoader } from "@/components/ui/loader-2";
 
 interface BrochureReaderProps {
   pdfUrl: string;
@@ -451,6 +445,8 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     }
   };
 
+  const isInitialLoading = loadingDoc || !pageImages[1];
+
   // Fallback native PDF viewer if PDF.js or PageFlip fails
   if (fallbackMode) {
     return (
@@ -535,11 +531,11 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           zoom > 1 ? "overflow-auto" : "overflow-hidden"
         } px-2 pb-4 sm:px-6`}
       >
-        {loadingDoc && (
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#6DFF33]" />
-            <p className="font-mono text-xs tracking-widest text-[#9CA3AF] uppercase">
-              Loading Company Profile...
+        {isInitialLoading && (
+          <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-[#090A0B]">
+            <BrochureLoader />
+            <p className="font-mono text-xs tracking-[0.22em] text-[#9CA3AF] uppercase">
+              Loading Company Profile
             </p>
           </div>
         )}
@@ -562,7 +558,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           style={{
             transform: `scale(${zoom})`,
             transformOrigin: "center center",
-            opacity: loadingDoc ? 0 : 1,
+            opacity: isInitialLoading ? 0 : 1,
           }}
         >
           <div

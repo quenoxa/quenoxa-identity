@@ -1,0 +1,101 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+
+interface Loader2Props {
+  className?: string;
+}
+
+export const Component = ({ className }: Loader2Props) => {
+  return (
+    <div className={cn("qx-loader-wrap", className)}>
+      <style>{`
+        .qx-loader-wrap {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+        }
+        .qx-loader-wrap .loader {
+          --path: #d1d5db;
+          --dot: #6dff33;
+          --duration: 3s;
+          width: 44px;
+          height: 44px;
+          position: relative;
+          display: inline-block;
+        }
+        .qx-loader-wrap .loader:before {
+          content: "";
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          position: absolute;
+          display: block;
+          background: var(--dot);
+          top: 37px;
+          left: 19px;
+          transform: translate(-18px, -18px);
+          animation: dotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+        .qx-loader-wrap .loader svg {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
+        .qx-loader-wrap .loader svg rect,
+        .qx-loader-wrap .loader svg polygon,
+        .qx-loader-wrap .loader svg circle {
+          fill: none;
+          stroke: var(--path);
+          stroke-width: 10px;
+          stroke-linejoin: round;
+          stroke-linecap: round;
+        }
+        .qx-loader-wrap .loader svg polygon {
+          stroke-dasharray: 145 76 145 76;
+          stroke-dashoffset: 0;
+          animation: pathTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+        .qx-loader-wrap .loader svg rect {
+          stroke-dasharray: 192 64 192 64;
+          stroke-dashoffset: 0;
+          animation: pathRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+        .qx-loader-wrap .loader svg circle {
+          stroke-dasharray: 150 50 150 50;
+          stroke-dashoffset: 75;
+          animation: pathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+        .qx-loader-wrap .loader.triangle {
+          width: 48px;
+        }
+        .qx-loader-wrap .loader.triangle:before {
+          left: 21px;
+          transform: translate(-10px, -18px);
+          animation: dotTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+      `}</style>
+
+      <div className="loader">
+        <svg viewBox="0 0 80 80">
+          <circle r="32" cy="40" cx="40" id="test" />
+        </svg>
+      </div>
+
+      <div className="loader triangle">
+        <svg viewBox="0 0 86 80">
+          <polygon points="43 8 79 72 7 72" />
+        </svg>
+      </div>
+
+      <div className="loader">
+        <svg viewBox="0 0 80 80">
+          <rect height="64" width="64" y="8" x="8" />
+        </svg>
+      </div>
+    </div>
+  );
+};
+
+export default Component;

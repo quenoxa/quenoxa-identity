@@ -351,8 +351,7 @@ const CSS =
   ".mit-foot-row a:hover{border-color:#E50924}" +
   ".mit-foot-row a:focus-visible{outline:2px solid #E50924;outline-offset:3px}" +
   "@media (max-width:900px){.mit-foot-row{grid-template-columns:1fr}.mit-foot-row > :last-child{justify-self:start}}" +
-  "@media (max-width:720px){.mit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mit-pills{display:none}.mit-manifesto span:first-child i{padding-left:0}}" +
-  "@media (max-width:720px) and (orientation:portrait){.mit-head{top:13%}.mit-name{font-size:24vw}.mit-script{font-size:25vw}.mit-mark{flex-wrap:wrap;row-gap:0}.mit-name{line-height:1.22}.mit-script{line-height:1.28}.mit-tag{margin-top:calc(24vw * .12 + 8px)}.mit-gadget{top:69%}}" +
+  "@media (max-width:720px){.mit-hero{height:auto!important;padding-bottom:calc(6svh + 36px)}.mit-head{position:relative;top:auto;left:auto;right:auto;padding:clamp(72px,16vw,96px) clamp(16px,4vw,24px) 0}.mit-mark{white-space:normal}.mit-name{font-size:clamp(36px,12.5vw,72px);line-height:1.05}.mit-script{font-size:clamp(42px,14vw,80px);line-height:1.05}.mit-tag{margin-top:16px}.mit-cue{position:relative;left:auto;bottom:auto;transform:none;margin:32px auto 0}.mit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mit-pills{display:none}.mit-manifesto span:first-child i{padding-left:0}}" +
   "@media (prefers-reduced-motion:reduce){.mit-card img{transition:none}}"
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches

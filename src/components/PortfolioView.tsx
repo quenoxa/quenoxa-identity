@@ -11,6 +11,7 @@ import { ConnectionPanel } from "./portfolio/ConnectionPanel";
 import { IdentityQRPanel } from "./portfolio/IdentityQRPanel";
 import { QrCardModal } from "./QrCardModal";
 import MoltenInkTemplate from "./ui/molten-ink-template";
+import WavingPortfolioLanding from "./ui/waving-portfolio-landing";
 
 interface PortfolioViewProps {
   member: LeadershipMember;
@@ -19,6 +20,8 @@ interface PortfolioViewProps {
 
 export function PortfolioView({ member, portfolioUrl }: PortfolioViewProps) {
   const [qrOpen, setQrOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [fadeIntro, setFadeIntro] = useState(false);
 
   const emailLink = member.socialLinks.find((item) => item.key === "email");
 
@@ -27,6 +30,24 @@ export function PortfolioView({ member, portfolioUrl }: PortfolioViewProps) {
       id="portfolio-top"
       className="flex min-h-screen flex-col overflow-x-hidden bg-white text-[#17191D]"
     >
+      {showIntro && (
+        <div
+          className={`fixed inset-0 z-50 transition-opacity duration-500 ${
+            fadeIntro ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+        >
+          <WavingPortfolioLanding
+            name={member.name}
+            roles={[member.designation, member.organization]}
+            greeting="Welcome!"
+            onIntroComplete={() => {
+              setFadeIntro(true);
+              window.setTimeout(() => setShowIntro(false), 500);
+            }}
+          />
+        </div>
+      )}
+
       <ExecutiveHeader />
 
       {/* Asymmetric 3-Column Split Layout (28% / 43% / 29% on desktop) */}

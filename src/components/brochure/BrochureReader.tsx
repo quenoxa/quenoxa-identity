@@ -607,15 +607,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
       {/* Top minimal bar */}
       <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-3 pb-1 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#141619]/80 px-2.5 py-1.5 text-[11px] font-medium text-[#D1D5DB] backdrop-blur-md transition-colors hover:border-[#6DFF33]/50 hover:text-white sm:px-3 sm:text-xs"
-        >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#6DFF33]" />
-          <span className="hidden sm:inline">Return to</span> QUENOXA
-          <span className="hidden sm:inline"> IDENTITY</span>
-        </Link>
-
         <div className="truncate font-mono text-[11px] tracking-[0.18em] text-[#9CA3AF] uppercase sm:text-xs sm:tracking-[0.2em]">
           Company Profile
         </div>
@@ -797,16 +788,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           >
             <Download className="h-4 w-4" />
           </a>
-
-          <Link
-            href="/"
-            aria-label="Return to QUENOXA IDENTITY"
-            title="Return to QUENOXA IDENTITY"
-            className="inline-flex h-8 items-center gap-1 rounded-full bg-[#6DFF33]/12 px-2.5 text-[11px] font-semibold text-[#6DFF33] transition-colors hover:bg-[#6DFF33] hover:text-[#090A0B]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Identity</span>
-          </Link>
         </div>
       </div>
     </div>

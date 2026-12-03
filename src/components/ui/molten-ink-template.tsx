@@ -558,6 +558,11 @@ export function MoltenInkTemplate({
     let lastPx = -1e4
     let lastPy = -1e4
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || window.innerWidth <= 720) {
+        px = -1e4
+        py = -1e4
+        return
+      }
       px = e.clientX
       py = e.clientY
     }

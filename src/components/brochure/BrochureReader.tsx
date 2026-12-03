@@ -65,6 +65,11 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   const openingFlipRef = useRef<boolean>(false);
   const pageImagesRef = useRef<Record<number, string>>({});
 
+  const totalFlipPages = bookSize.isMobile ? numPages * 2 : numPages;
+  const activePdfPage = bookSize.isMobile
+    ? Math.ceil(currentPage / 2)
+    : currentPage;
+
   const zoom = ZOOM_STEPS[zoomIndex];
 
   useEffect(() => {
@@ -170,8 +175,8 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     let cancelled = false;
     const priority: number[] = [];
     for (let offset = 0; offset <= numPages; offset++) {
-      const forward = currentPage + offset;
-      const backward = currentPage - offset;
+      const forward = activePdfPage + offset;
+      const backward = activePdfPage - offset;
       if (forward >= 1 && forward <= numPages && !priority.includes(forward)) {
         priority.push(forward);
       }
@@ -194,25 +199,32 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     return () => {
       cancelled = true;
     };
-  }, [currentPage, numPages, loadingDoc, fallbackMode, renderPage]);
+  }, [activePdfPage, numPages, loadingDoc, fallbackMode, renderPage]);
 
   // 4. Sync newly rendered PDF page images into PageFlip DOM nodes
   useEffect(() => {
     for (const [key, src] of Object.entries(pageImages)) {
-      const pageNum = Number(key);
-      const node = pageNodesRef.current[pageNum];
-      if (!node) continue;
-      const img = node.querySelector<HTMLImageElement>("img[data-page-img]");
-      const placeholder = node.querySelector<HTMLElement>("[data-page-placeholder]");
-      if (img && img.src !== src) {
-        img.src = src;
-        img.style.opacity = "1";
-      }
-      if (placeholder) {
-        placeholder.style.display = "none";
+      const pdfNum = Number(key);
+      const targetIndices = bookSize.isMobile
+        ? [pdfNum * 2 - 1, pdfNum * 2]
+        : [pdfNum];
+      for (const idx of targetIndices) {
+        const node = pageNodesRef.current[idx];
+        if (!node) continue;
+        const img = node.querySelector<HTMLImageElement>("img[data-page-img]");
+        const placeholder = node.querySelector<HTMLElement>(
+          "[data-page-placeholder]"
+        );
+        if (img && img.src !== src) {
+          img.src = src;
+          img.style.opacity = "1";
+        }
+        if (placeholder) {
+          placeholder.style.display = "none";
+        }
       }
     }
-  }, [pageImages]);
+  }, [pageImages, bookSize.isMobile]);
 
   // 5. Compute responsive flipbook dimensions preserving exact PDF aspect ratio
   useEffect(() => {
@@ -224,22 +236,23 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       const vh = vp ? vp.clientHeight : window.innerHeight;
       const isMobile = window.innerWidth < 768;
 
-      const horizontalPad = isMobile ? 16 : 96;
-      const verticalPad = isMobile ? 108 : 120;
+      const horizontalPad = isMobile ? 20 : 96;
+      const verticalPad = isMobile ? 116 : 120;
       const availW = Math.min(1100, Math.max(260, vw - horizontalPad));
       const availH = Math.max(200, vh - verticalPad);
 
+      const targetRatio = isMobile ? pageRatio / 2 : pageRatio;
       let spreadW = availW;
-      let spreadH = spreadW / pageRatio;
+      let spreadH = spreadW / targetRatio;
 
       if (spreadH > availH) {
         spreadH = availH;
-        spreadW = spreadH * pageRatio;
+        spreadW = spreadH * targetRatio;
       }
 
       setBookSize({
-        width: Math.max(240, Math.floor(spreadW)),
-        height: Math.max(180, Math.floor(spreadH)),
+        width: Math.max(220, Math.floor(spreadW)),
+        height: Math.max(200, Math.floor(spreadH)),
         isMobile,
       });
     };
@@ -276,7 +289,10 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         const nodes: HTMLDivElement[] = [];
         const newMap: Record<number, HTMLDivElement> = {};
 
-        for (let i = 1; i <= numPages; i++) {
+        for (let i = 1; i <= totalFlipPages; i++) {
+          const pdfNum = bookSize.isMobile ? Math.ceil(i / 2) : i;
+          const isRightHalf = bookSize.isMobile && i % 2 === 0;
+
           const pageDiv = document.createElement("div");
           pageDiv.style.width = `${bookSize.width}px`;
           pageDiv.style.height = `${bookSize.height}px`;
@@ -284,21 +300,22 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           pageDiv.style.overflow = "hidden";
           pageDiv.style.backgroundColor = "#111315";
 
-          const existingSrc = pageImagesRef.current[i];
+          const existingSrc = pageImagesRef.current[pdfNum];
 
           const placeholder = document.createElement("div");
           placeholder.setAttribute("data-page-placeholder", "true");
           placeholder.style.cssText =
             "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#6B7280;font-family:monospace;font-size:12px;letter-spacing:0.1em;";
-          placeholder.textContent = `${padPage(i)} / ${padPage(numPages)}`;
+          placeholder.textContent = `${padPage(i)} / ${padPage(totalFlipPages)}`;
           if (existingSrc) placeholder.style.display = "none";
 
           const img = document.createElement("img");
           img.setAttribute("data-page-img", String(i));
           img.alt = `QuenoXa Company Profile — Page ${i}`;
           img.draggable = false;
-          img.style.cssText =
-            "width:100%;height:100%;object-fit:contain;display:block;user-select:none;transition:opacity 0.2s ease;";
+          img.style.cssText = bookSize.isMobile
+            ? `position:absolute;top:0;left:${isRightHalf ? "-100%" : "0"};width:200%;max-width:none;height:100%;object-fit:fill;display:block;user-select:none;transition:opacity 0.2s ease;`
+            : "width:100%;height:100%;object-fit:contain;display:block;user-select:none;transition:opacity 0.2s ease;";
           if (existingSrc) {
             img.src = existingSrc;
             img.style.opacity = "1";
@@ -308,8 +325,9 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
           const spine = document.createElement("div");
           spine.setAttribute("aria-hidden", "true");
-          spine.style.cssText =
-            "position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,0.18) 0%,transparent 3%,transparent 46.5%,rgba(0,0,0,0.38) 49.4%,rgba(0,0,0,0.62) 50%,rgba(255,255,255,0.06) 50.2%,rgba(0,0,0,0.38) 50.8%,transparent 53.5%,transparent 97%,rgba(0,0,0,0.18) 100%);";
+          spine.style.cssText = bookSize.isMobile
+            ? `position:absolute;inset-block:0;${isRightHalf ? "left:0" : "right:0"};width:18px;pointer-events:none;background:linear-gradient(to ${isRightHalf ? "right" : "left"},rgba(0,0,0,0.35),transparent);`
+            : "position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,0.18) 0%,transparent 3%,transparent 46.5%,rgba(0,0,0,0.38) 49.4%,rgba(0,0,0,0.62) 50%,rgba(255,255,255,0.06) 50.2%,rgba(0,0,0,0.38) 50.8%,transparent 53.5%,transparent 97%,rgba(0,0,0,0.18) 100%);";
 
           pageDiv.appendChild(placeholder);
           pageDiv.appendChild(img);
@@ -339,7 +357,10 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           useMouseEvents: true,
           swipeDistance: 30,
           showPageCorners: true,
-          startPage: Math.max(0, currentPageRef.current - 1),
+          startPage: Math.min(
+            Math.max(0, currentPageRef.current - 1),
+            Math.max(0, totalFlipPages - 1)
+          ),
         });
 
         instance.loadFromHTML(nodes);
@@ -352,7 +373,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         if (openingFlipRef.current) {
           openingFlipRef.current = false;
           window.setTimeout(() => {
-            if (!destroyed && instance && numPages > 1) {
+            if (!destroyed && instance && totalFlipPages > 1) {
               instance.flipNext("bottom");
             }
           }, 260);
@@ -377,7 +398,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         host.innerHTML = "";
       }
     };
-  }, [stage, bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, loadingDoc, numPages]);
+  }, [stage, bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, loadingDoc, totalFlipPages]);
 
   // Navigation helpers
   const goPrev = useCallback(() => {
@@ -393,8 +414,8 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   }, []);
 
   const goLast = useCallback(() => {
-    pageFlipRef.current?.flip(Math.max(0, numPages - 1), "top");
-  }, [numPages]);
+    pageFlipRef.current?.flip(Math.max(0, totalFlipPages - 1), "top");
+  }, [totalFlipPages]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -585,23 +606,24 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       />
 
       {/* Top minimal bar */}
-      <div className="relative z-20 flex items-center justify-between px-4 pt-3 pb-1 sm:px-6">
+      <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-3 pb-1 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141619]/80 px-3 py-1.5 text-xs font-medium text-[#D1D5DB] backdrop-blur-md transition-colors hover:border-[#6DFF33]/50 hover:text-white"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#141619]/80 px-2.5 py-1.5 text-[11px] font-medium text-[#D1D5DB] backdrop-blur-md transition-colors hover:border-[#6DFF33]/50 hover:text-white sm:px-3 sm:text-xs"
         >
           <ArrowLeft className="h-3.5 w-3.5 text-[#6DFF33]" />
-          <span className="hidden sm:inline">Return to</span> QUENOXA IDENTITY
+          <span className="hidden sm:inline">Return to</span> QUENOXA
+          <span className="hidden sm:inline"> IDENTITY</span>
         </Link>
 
-        <div className="font-mono text-xs tracking-[0.2em] text-[#9CA3AF] uppercase">
+        <div className="truncate font-mono text-[11px] tracking-[0.18em] text-[#9CA3AF] uppercase sm:text-xs sm:tracking-[0.2em]">
           Company Profile
         </div>
 
         <a
           href={pdfUrl}
           download="QuenoXa-Company-Profile.pdf"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141619]/80 px-3 py-1.5 text-xs font-medium text-[#D1D5DB] backdrop-blur-md transition-colors hover:border-[#6DFF33]/60 hover:text-[#6DFF33]"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#141619]/80 px-2.5 py-1.5 text-xs font-medium text-[#D1D5DB] backdrop-blur-md transition-colors hover:border-[#6DFF33]/60 hover:text-[#6DFF33] sm:px-3"
         >
           <Download className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Download PDF</span>
@@ -656,7 +678,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         </div>
 
         {/* Clickable Right Edge Arrow (desktop) */}
-        {!loadingDoc && currentPage < numPages && (
+        {!loadingDoc && currentPage < totalFlipPages && (
           <button
             type="button"
             onClick={goNext}
@@ -669,15 +691,15 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       </div>
 
       {/* Minimal Floating Reader Toolbar */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/12 bg-[#141619]/92 px-2.5 py-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:gap-1.5 sm:px-3.5">
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-2 sm:px-3">
+        <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-white/12 bg-[#141619]/92 px-2 py-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:gap-1.5 sm:px-3.5">
           <button
             type="button"
             onClick={goFirst}
             disabled={currentPage <= 1}
             aria-label="First page"
             title="First page"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
+            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex"
           >
             <ChevronsLeft className="h-4 w-4" />
           </button>
@@ -693,15 +715,15 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <span className="min-w-[64px] px-1.5 text-center font-mono text-xs font-medium tracking-wider text-white">
+          <span className="min-w-[56px] px-1 text-center font-mono text-xs font-medium tracking-wider text-white sm:min-w-[64px] sm:px-1.5">
             {padPage(currentPage)}{" "}
-            <span className="text-[#6B7280]">/ {padPage(numPages)}</span>
+            <span className="text-[#6B7280]">/ {padPage(totalFlipPages)}</span>
           </span>
 
           <button
             type="button"
             onClick={goNext}
-            disabled={currentPage >= numPages}
+            disabled={currentPage >= totalFlipPages}
             aria-label="Next page"
             title="Next page"
             className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
@@ -712,10 +734,10 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           <button
             type="button"
             onClick={goLast}
-            disabled={currentPage >= numPages}
+            disabled={currentPage >= totalFlipPages}
             aria-label="Last page"
             title="Last page"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
+            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex"
           >
             <ChevronsRight className="h-4 w-4" />
           </button>

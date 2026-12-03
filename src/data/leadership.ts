@@ -334,7 +334,32 @@ export const LEADERSHIP_MEMBERS: readonly LeadershipMember[] = [
         isPlaceholder: false,
       },
     ],
-    socialLinks: defaultSocialLinks(),
+    socialLinks: [
+      {
+        key: "linkedin",
+        label: "LinkedIn",
+        handle: "linkedin.com/in/aswanic",
+        href: "https://www.linkedin.com/in/aswanic",
+      },
+      {
+        key: "github",
+        label: "GitHub",
+        handle: "github.com/aswanichandrakumar",
+        href: "https://github.com/aswanichandrakumar",
+      },
+      {
+        key: "website",
+        label: "Website",
+        handle: "aswaniportfolio.dev",
+        href: "https://aswaniportfolio.dev/",
+      },
+      {
+        key: "email",
+        label: "Email",
+        handle: "aswanichandrakumar@gmail.com",
+        href: "mailto:aswanichandrakumar@gmail.com",
+      },
+    ],
     instagram: {
       qrImageUrl: "/images/qr/aswani-instagram-qr.jpg",
       username: "@_ASH_XX_NI_611",

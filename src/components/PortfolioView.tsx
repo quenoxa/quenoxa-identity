@@ -59,7 +59,7 @@ export function PortfolioView({ member, portfolioUrl }: PortfolioViewProps) {
       {/* Second Page Section — Molten Ink Template (does not interfere with the primary split-layout section) */}
       <section aria-label="Interactive Executive Showcase">
         <MoltenInkTemplate
-          name={member.name.split(" ")[0] || member.name}
+          name={member.name}
           script={member.designationHighlight}
           tagline={member.headline}
           manifesto={[

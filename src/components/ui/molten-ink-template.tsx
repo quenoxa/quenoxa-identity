@@ -312,7 +312,6 @@ const CSS =
   ".mit-tag{margin:clamp(18px,2.5vw,32px) 0 0;font-size:10px;font-weight:600;letter-spacing:.16em;line-height:1.4;text-transform:uppercase;opacity:.7}" +
   ".mit-inkc{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}" +
   ".mit-gadget{position:absolute;z-index:3;left:50%;top:56%;width:clamp(150px,19vw,300px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}" +
-  ".mit-cue{position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}" +
   ".mit-reel{position:relative;height:125svh}" +
   ".mit-reel-pin{position:sticky;top:0;height:85svh;display:flex;align-items:center;justify-content:center;overflow:hidden}" +
   ".mit-reel-card{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible;background:transparent;will-change:clip-path}" +
@@ -351,7 +350,7 @@ const CSS =
   ".mit-foot-row a:hover{border-color:#E50924}" +
   ".mit-foot-row a:focus-visible{outline:2px solid #E50924;outline-offset:3px}" +
   "@media (max-width:900px){.mit-foot-row{grid-template-columns:1fr}.mit-foot-row > :last-child{justify-self:start}}" +
-  "@media (max-width:720px){.mit-hero{height:auto!important;padding-bottom:calc(6svh + 36px)}.mit-head{position:relative;top:auto;left:auto;right:auto;padding:clamp(72px,16vw,96px) clamp(16px,4vw,24px) 0}.mit-mark{white-space:normal}.mit-name{font-size:clamp(36px,12.5vw,72px);line-height:1.05}.mit-script{font-size:clamp(42px,14vw,80px);line-height:1.05}.mit-tag{margin-top:16px}.mit-cue{position:relative;left:auto;bottom:auto;transform:none;margin:32px auto 0}.mit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mit-pills{display:none}.mit-manifesto span:first-child i{padding-left:0}}" +
+  "@media (max-width:720px){.mit-hero{height:auto!important;padding-bottom:calc(6svh + 36px)}.mit-head{position:relative;top:auto;left:auto;right:auto;padding:clamp(72px,16vw,96px) clamp(16px,4vw,24px) 0}.mit-mark{white-space:normal}.mit-name{font-size:clamp(36px,12.5vw,72px);line-height:1.05}.mit-script{font-size:clamp(42px,14vw,80px);line-height:1.05}.mit-tag{margin-top:16px}.mit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mit-pills{display:none}.mit-manifesto span:first-child i{padding-left:0}}" +
   "@media (prefers-reduced-motion:reduce){.mit-card img{transition:none}}"
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -881,13 +880,6 @@ export function MoltenInkTemplate({
         <p className="mit-tag">{tagline}</p>
         </div>
         <canvas ref={inkRef} className="mit-inkc" aria-hidden="true" />
-        <div className="mit-cue" aria-hidden="true">
-          <svg width="40" height="70" viewBox="0 0 40 70">
-            <line x1="20" y1="0" x2="20" y2="44" stroke="#0d0d0d" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />
-            <path d="M20 44 C34 48 38 60 28 66 C22 70 12 69 8 63 C3 55 9 47 20 44 Z" fill="#0d0d0d" />
-          </svg>
-          Scroll
-        </div>
       </header>
 
       <section ref={aboutRef} id="mit-about" className="mit-about" aria-label="About">

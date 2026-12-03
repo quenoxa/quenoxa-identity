@@ -224,23 +224,22 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       const vh = vp ? vp.clientHeight : window.innerHeight;
       const isMobile = window.innerWidth < 768;
 
-      const horizontalPad = isMobile ? 24 : 96;
-      const verticalPad = isMobile ? 104 : 116;
-      const availW = Math.max(260, vw - horizontalPad);
+      const horizontalPad = isMobile ? 16 : 96;
+      const verticalPad = isMobile ? 108 : 120;
+      const availW = Math.min(1100, Math.max(260, vw - horizontalPad));
       const availH = Math.max(200, vh - verticalPad);
 
-      const singleMaxW = isMobile ? availW : availW / 2;
-      let pageW = singleMaxW;
-      let pageH = pageW / pageRatio;
+      let spreadW = availW;
+      let spreadH = spreadW / pageRatio;
 
-      if (pageH > availH) {
-        pageH = availH;
-        pageW = pageH * pageRatio;
+      if (spreadH > availH) {
+        spreadH = availH;
+        spreadW = spreadH * pageRatio;
       }
 
       setBookSize({
-        width: Math.max(220, Math.floor(pageW)),
-        height: Math.max(160, Math.floor(pageH)),
+        width: Math.max(240, Math.floor(spreadW)),
+        height: Math.max(180, Math.floor(spreadH)),
         isMobile,
       });
     };
@@ -310,7 +309,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           const spine = document.createElement("div");
           spine.setAttribute("aria-hidden", "true");
           spine.style.cssText =
-            "position:absolute;inset-block:0;left:0;width:16px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,0.28),transparent);";
+            "position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,0.18) 0%,transparent 3%,transparent 46.5%,rgba(0,0,0,0.38) 49.4%,rgba(0,0,0,0.62) 50%,rgba(255,255,255,0.06) 50.2%,rgba(0,0,0,0.38) 50.8%,transparent 53.5%,transparent 97%,rgba(0,0,0,0.18) 100%);";
 
           pageDiv.appendChild(placeholder);
           pageDiv.appendChild(img);
@@ -335,7 +334,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
           maxShadowOpacity: 0.55,
           showCover: false,
           mobileScrollSupport: false,
-          usePortrait: bookSize.isMobile,
+          usePortrait: true,
           flippingTime: 700,
           useMouseEvents: true,
           swipeDistance: 30,
@@ -648,9 +647,9 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         >
           <div
             ref={bookHostRef}
-            className="shadow-[0_28px_70px_rgba(0,0,0,0.85)]"
+            className="rounded-sm shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.07)]"
             style={{
-              width: bookSize.isMobile ? bookSize.width : bookSize.width * 2,
+              width: bookSize.width,
               height: bookSize.height,
             }}
           />

@@ -237,7 +237,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       const isMobile = window.innerWidth < 768;
 
       const horizontalPad = isMobile ? 20 : 96;
-      const verticalPad = isMobile ? 116 : 120;
+      const verticalPad = isMobile ? 64 : 72;
       const availW = Math.min(1100, Math.max(260, vw - horizontalPad));
       const availH = Math.max(200, vh - verticalPad);
 
@@ -626,7 +626,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         ref={viewportRef}
         className={`relative z-10 flex flex-1 items-center justify-center ${
           zoom > 1 ? "overflow-auto" : "overflow-hidden"
-        } px-2 pb-20 sm:px-6`}
+        } px-2 pb-4 sm:px-6`}
       >
         {loadingDoc && (
           <div className="flex flex-col items-center gap-3 text-center">
@@ -679,116 +679,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
             <ChevronRight className="h-5 w-5" />
           </button>
         )}
-      </div>
-
-      {/* Minimal Floating Reader Toolbar */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-2 sm:px-3">
-        <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-white/12 bg-[#141619]/92 px-2 py-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:gap-1.5 sm:px-3.5">
-          <button
-            type="button"
-            onClick={goFirst}
-            disabled={currentPage <= 1}
-            aria-label="First page"
-            title="First page"
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex"
-          >
-            <ChevronsLeft className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={goPrev}
-            disabled={currentPage <= 1}
-            aria-label="Previous page"
-            title="Previous page"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <span className="min-w-[56px] px-1 text-center font-mono text-xs font-medium tracking-wider text-white sm:min-w-[64px] sm:px-1.5">
-            {padPage(currentPage)}{" "}
-            <span className="text-[#6B7280]">/ {padPage(totalFlipPages)}</span>
-          </span>
-
-          <button
-            type="button"
-            onClick={goNext}
-            disabled={currentPage >= totalFlipPages}
-            aria-label="Next page"
-            title="Next page"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={goLast}
-            disabled={currentPage >= totalFlipPages}
-            aria-label="Last page"
-            title="Last page"
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30 sm:inline-flex"
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </button>
-
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/12" />
-
-          <button
-            type="button"
-            onClick={() => setZoomIndex((z) => Math.max(0, z - 1))}
-            disabled={zoomIndex <= 0}
-            aria-label="Zoom out"
-            title="Zoom out"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ZoomOut className="h-4 w-4" />
-          </button>
-
-          <span className="hidden min-w-[40px] text-center font-mono text-[11px] text-[#9CA3AF] sm:inline-block">
-            {Math.round(zoom * 100)}%
-          </span>
-
-          <button
-            type="button"
-            onClick={() =>
-              setZoomIndex((z) => Math.min(ZOOM_STEPS.length - 1, z + 1))
-            }
-            disabled={zoomIndex >= ZOOM_STEPS.length - 1}
-            aria-label="Zoom in"
-            title="Zoom in"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33] disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ZoomIn className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33]"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="h-4 w-4" />
-            ) : (
-              <Maximize2 className="h-4 w-4" />
-            )}
-          </button>
-
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/12" />
-
-          <a
-            href={pdfUrl}
-            download="QuenoXa-Company-Profile.pdf"
-            aria-label="Download PDF"
-            title="Download PDF"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-[#6DFF33]"
-          >
-            <Download className="h-4 w-4" />
-          </a>
-        </div>
       </div>
     </div>
   );

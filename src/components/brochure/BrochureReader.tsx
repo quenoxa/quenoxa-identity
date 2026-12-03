@@ -35,8 +35,6 @@ function padPage(n: number): string {
 }
 
 export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
-  const [stage, setStage] = useState<"intro" | "reader">("intro");
-
   const [numPages, setNumPages] = useState<number>(12);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageRatio, setPageRatio] = useState<number>(1.414);
@@ -62,7 +60,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   const renderedSetRef = useRef<Set<number>>(new Set());
   const renderingSetRef = useRef<Set<number>>(new Set());
   const currentPageRef = useRef<number>(1);
-  const openingFlipRef = useRef<boolean>(false);
   const pageImagesRef = useRef<Record<number, string>>({});
 
   const totalFlipPages = bookSize.isMobile ? numPages * 2 : numPages;
@@ -228,8 +225,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
   // 5. Compute responsive flipbook dimensions preserving exact PDF aspect ratio
   useEffect(() => {
-    if (stage !== "reader") return;
-
     const updateSize = () => {
       const vp = viewportRef.current;
       const vw = vp ? vp.clientWidth : window.innerWidth;
@@ -265,11 +260,11 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       ro.disconnect();
       window.removeEventListener("resize", updateSize);
     };
-  }, [stage, pageRatio]);
+  }, [pageRatio]);
 
   // 6. Mount PageFlip imperatively inside bookHostRef (never fights React reconciliation)
   useEffect(() => {
-    if (stage !== "reader" || fallbackMode || loadingDoc || !bookHostRef.current) {
+    if (fallbackMode || loadingDoc || !bookHostRef.current) {
       return;
     }
 
@@ -369,15 +364,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         });
 
         pageFlipRef.current = instance;
-
-        if (openingFlipRef.current) {
-          openingFlipRef.current = false;
-          window.setTimeout(() => {
-            if (!destroyed && instance && totalFlipPages > 1) {
-              instance.flipNext("bottom");
-            }
-          }, 260);
-        }
       } catch {
         if (!destroyed) {
           setFallbackMode(true);
@@ -398,7 +384,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
         host.innerHTML = "";
       }
     };
-  }, [stage, bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, loadingDoc, totalFlipPages]);
+  }, [bookSize.width, bookSize.height, bookSize.isMobile, fallbackMode, loadingDoc, totalFlipPages]);
 
   // Navigation helpers
   const goPrev = useCallback(() => {
@@ -419,7 +405,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
   // Keyboard navigation
   useEffect(() => {
-    if (stage !== "reader" || fallbackMode) return;
+    if (fallbackMode) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
@@ -441,7 +427,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stage, fallbackMode, goPrev, goNext, goFirst, goLast, zoomIndex]);
+  }, [fallbackMode, goPrev, goNext, goFirst, goLast, zoomIndex]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -464,85 +450,6 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
       // Ignore if fullscreen is blocked by browser
     }
   };
-
-  const handleOpenBrochure = () => {
-    openingFlipRef.current = true;
-    setStage("reader");
-  };
-
-  // Intro screen
-  if (stage === "intro") {
-    return (
-      <div
-        ref={rootRef}
-        className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090A0B] px-6 text-white select-none"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(60% 45% at 50% 42%, rgba(109, 255, 51, 0.10) 0%, rgba(109, 255, 51, 0.02) 48%, transparent 75%)",
-          }}
-        />
-
-        <div className="relative z-10 flex max-w-xl flex-col items-center text-center">
-          <div className="mb-8 inline-flex items-center justify-center rounded-2xl border border-white/10 bg-white px-5 py-3 shadow-2xl shadow-black/60">
-            <img
-              src="/images/quenoxa-brand-logo.png"
-              alt="QuenoXa Global Technologies"
-              className="h-9 w-auto object-contain sm:h-11"
-              draggable={false}
-            />
-          </div>
-
-          <p className="font-mono text-xs font-medium tracking-[0.28em] text-[#6DFF33] uppercase">
-            Official Digital Edition · {padPage(numPages)} Pages
-          </p>
-
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            COMPANY PROFILE
-          </h1>
-
-          <p className="mt-4 max-w-md text-base text-[#A3A8B0] sm:text-lg">
-            &ldquo;Building technology. Empowering tomorrow.&rdquo;
-          </p>
-
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-            <button
-              type="button"
-              onClick={handleOpenBrochure}
-              className="inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#6DFF33] px-8 py-4 text-sm font-bold tracking-[0.14em] text-[#090A0B] uppercase shadow-[0_0_32px_rgba(109,255,51,0.35)] transition-all duration-200 hover:scale-[1.02] hover:bg-[#84FF52] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6DFF33]"
-            >
-              OPEN BROCHURE
-              <ChevronRight className="h-4 w-4 stroke-[2.5]" />
-            </button>
-          </div>
-
-          <div className="mt-8 flex items-center gap-5 text-xs text-[#7D838C]">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Return to QUENOXA IDENTITY
-            </Link>
-            <span aria-hidden="true" className="text-white/15">
-              |
-            </span>
-            <a
-              href={pdfUrl}
-              download="QuenoXa-Company-Profile.pdf"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#6DFF33]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download PDF
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // Fallback native PDF viewer if PDF.js or PageFlip fails
   if (fallbackMode) {

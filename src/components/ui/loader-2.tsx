@@ -14,7 +14,7 @@ export const Component = ({ className }: Loader2Props) => {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 16px;
+          gap: 18px;
         }
         .qx-loader-wrap .loader {
           --path: #d1d5db;
@@ -36,7 +36,7 @@ export const Component = ({ className }: Loader2Props) => {
           top: 37px;
           left: 19px;
           transform: translate(-18px, -18px);
-          animation: dotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+          animation: qxDotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
         }
         .qx-loader-wrap .loader svg {
           display: block;
@@ -55,17 +55,17 @@ export const Component = ({ className }: Loader2Props) => {
         .qx-loader-wrap .loader svg polygon {
           stroke-dasharray: 145 76 145 76;
           stroke-dashoffset: 0;
-          animation: pathTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+          animation: qxPathTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
         }
         .qx-loader-wrap .loader svg rect {
           stroke-dasharray: 192 64 192 64;
           stroke-dashoffset: 0;
-          animation: pathRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+          animation: qxPathRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
         }
         .qx-loader-wrap .loader svg circle {
           stroke-dasharray: 150 50 150 50;
           stroke-dashoffset: 75;
-          animation: pathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+          animation: qxPathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
         }
         .qx-loader-wrap .loader.triangle {
           width: 48px;
@@ -73,7 +73,35 @@ export const Component = ({ className }: Loader2Props) => {
         .qx-loader-wrap .loader.triangle:before {
           left: 21px;
           transform: translate(-10px, -18px);
-          animation: dotTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+          animation: qxDotTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite;
+        }
+        @keyframes qxPathTriangle {
+          33% { stroke-dashoffset: 74; }
+          66% { stroke-dashoffset: 147; }
+          100% { stroke-dashoffset: 221; }
+        }
+        @keyframes qxDotTriangle {
+          33% { transform: translate(0, 0); }
+          66% { transform: translate(10px, -18px); }
+          100% { transform: translate(-10px, -18px); }
+        }
+        @keyframes qxPathRect {
+          25% { stroke-dashoffset: 64; }
+          50% { stroke-dashoffset: 128; }
+          75% { stroke-dashoffset: 192; }
+          100% { stroke-dashoffset: 256; }
+        }
+        @keyframes qxDotRect {
+          25% { transform: translate(0, 0); }
+          50% { transform: translate(18px, -18px); }
+          75% { transform: translate(0, -36px); }
+          100% { transform: translate(-18px, -18px); }
+        }
+        @keyframes qxPathCircle {
+          25% { stroke-dashoffset: 125; }
+          50% { stroke-dashoffset: 175; }
+          75% { stroke-dashoffset: 225; }
+          100% { stroke-dashoffset: 275; }
         }
       `}</style>
 

@@ -34,6 +34,7 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
   const [pageRatio, setPageRatio] = useState<number>(1.414);
   const [pageImages, setPageImages] = useState<Record<number, string>>({});
   const [loadingDoc, setLoadingDoc] = useState<boolean>(true);
+  const [loaderTimedOut, setLoaderTimedOut] = useState<boolean>(false);
   const [fallbackMode, setFallbackMode] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -114,6 +115,8 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     return () => {
       cancelled = true;
       pdfDocRef.current = null;
+      renderedSetRef.current.clear();
+      renderingSetRef.current.clear();
       if (loadingTask) {
         loadingTask.destroy().catch(() => {});
       }
@@ -445,7 +448,14 @@ export function BrochureReader({ pdfUrl }: BrochureReaderProps) {
     }
   };
 
-  const isInitialLoading = loadingDoc || !pageImages[1];
+  // Safety timeout so loading overlay never stalls even if page 1 render is delayed
+  useEffect(() => {
+    if (loadingDoc) return;
+    const t = window.setTimeout(() => setLoaderTimedOut(true), 1200);
+    return () => clearTimeout(t);
+  }, [loadingDoc]);
+
+  const isInitialLoading = loadingDoc || (!pageImages[1] && !loaderTimedOut);
 
   // Fallback native PDF viewer if PDF.js or PageFlip fails
   if (fallbackMode) {
